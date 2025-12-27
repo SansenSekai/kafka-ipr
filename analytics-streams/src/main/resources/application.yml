@@ -1,0 +1,38 @@
+server:
+  port: 8083
+
+spring:
+  application:
+    name: analytics-streams
+
+# Kafka Streams configuration placeholder (to be added during learning)
+# spring:
+#   kafka:
+#     bootstrap-servers: localhost:9092
+#     streams:
+#       application-id: analytics-streams
+#       properties:
+#         default.key.serde: org.apache.kafka.common.serialization.Serdes$StringSerde
+#         default.value.serde: org.springframework.kafka.support.serializer.JsonSerde
+#         state.dir: /tmp/kafka-streams
+#         commit.interval.ms: 1000
+#         cache.max.bytes.buffering: 10485760
+#         num.stream.threads: 2
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: always
+  metrics:
+    tags:
+      application: ${spring.application.name}
+
+logging:
+  level:
+    com.kafka.learning: DEBUG
+    org.apache.kafka.streams: INFO
+

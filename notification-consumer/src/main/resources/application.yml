@@ -1,0 +1,79 @@
+server:
+  port: 8082
+
+spring:
+  application:
+    name: notification-consumer
+
+  # Mail configuration (for email notifications)
+  mail:
+    host: smtp.example.com
+    port: 587
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+
+# Kafka configuration placeholder (to be added during learning)
+# spring:
+#   kafka:
+#     bootstrap-servers: localhost:9092
+#     consumer:
+#       group-id: notification-consumer
+#       auto-offset-reset: earliest
+#       enable-auto-commit: false  # Manual commit for reliability
+#       key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+#       value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+#       properties:
+#         spring.json.trusted.packages: com.kafka.learning.events
+#         max.poll.records: 10
+#         max.poll.interval.ms: 300000
+
+# Resilience4j configuration
+resilience4j:
+  retry:
+    instances:
+      notification:
+        max-attempts: 3
+        wait-duration: 1s
+        exponential-backoff-multiplier: 2
+        retry-exceptions:
+          - java.io.IOException
+          - java.net.SocketTimeoutException
+  circuitbreaker:
+    instances:
+      email:
+        sliding-window-size: 10
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 30s
+        permitted-number-of-calls-in-half-open-state: 3
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: always
+      probes:
+        enabled: true
+  health:
+    # Kafka health indicator (will be enabled after integration)
+    # kafka:
+    #   enabled: true
+    defaults:
+      enabled: true
+  metrics:
+    tags:
+      application: ${spring.application.name}
+
+logging:
+  level:
+    com.kafka.learning: DEBUG
+    org.springframework.kafka: DEBUG
+
